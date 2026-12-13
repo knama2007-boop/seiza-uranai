@@ -910,6 +910,8 @@
         var z = ZODIACS.find(function (x) { return x.key === zodiacKey; });
         if (!z) return;
 
+        try { localStorage.setItem('yu_seiza_selected_v1', zodiacKey); } catch (e) {}
+
         // 注入データがあればそれを優先し、足りないフィールドは内蔵エンジンの生成結果で補完
         var generated = generateFortune(today.iso, zodiacKey);
         var f = (injected && injected[zodiacKey])
@@ -955,8 +957,14 @@
 
       document.getElementById('btn-change').addEventListener('click', showPicker);
 
-      // 初期表示：毎回、星座未選択の状態から始める
-      showPicker();
+      // 前回選択した星座を復元する
+      var savedZodiac = null;
+      try { savedZodiac = localStorage.getItem('yu_seiza_selected_v1'); } catch (e) {}
+      if (ZODIACS.some(function (z) { return z.key === savedZodiac; })) {
+        showResult(savedZodiac);
+      } else {
+        showPicker();
+      }
     })();
   </script>
 </body>
